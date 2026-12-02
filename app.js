@@ -10,7 +10,7 @@
  *  6. 샘플 데이터
  *  7. 가족 코드·이름 입력 → 앱 시작
  * ===================================================================== */
-import { firebaseConfig, TRIP_CONFIG as C } from "./firebase-config.js?v=35";
+import { firebaseConfig, TRIP_CONFIG as C } from "./firebase-config.js?v=36";
 
 const FIREBASE_VERSION = "10.12.2"; // Firebase 웹 SDK (CDN) 버전
 
@@ -713,7 +713,10 @@ function renderNotes() {
     const list = rows.filter((n) => (n.date || "") === dt);
     const c = list.filter((n) => noteCur(n) === "CNY").reduce((s, n) => s + (Number(n.amount) || 0), 0);
     const w = list.filter((n) => noteCur(n) === "KRW").reduce((s, n) => s + (Number(n.amount) || 0), 0);
-    const money = [c ? `¥${fmtCny(c)}` : "", w ? `₩${fmtNum(w)}` : ""].filter(Boolean).join(" + ");
+    // 위안·원 따로 + 전부 원으로 바꾼 합계 (예: ¥1,261.11 + ₩196,319 = ₩448,541)
+    const parts = [c ? `¥${fmtCny(c)}` : "", w ? `₩${fmtNum(w)}` : ""].filter(Boolean);
+    const allWon = c * currentRate() + w;
+    const money = parts.length ? `${parts.join(" + ")}${c ? ` = <b class="day-won">₩${fmtNum(allWon)}</b>` : ""}` : "";
     return `<tr class="sheet-day"><td colspan="${NOTE_COLS.length + 1}">
       <b>${dt ? `${fmtMD(dt)} ${dayNo(dt)}` : "📝 날짜 미정 (일시를 골라 주세요)"}</b>
       <span>${list.length}건${money ? ` · ${money}` : ""}</span></td></tr>`;
