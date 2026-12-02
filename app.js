@@ -10,7 +10,7 @@
  *  6. 샘플 데이터
  *  7. 가족 코드·이름 입력 → 앱 시작
  * ===================================================================== */
-import { firebaseConfig, TRIP_CONFIG as C } from "./firebase-config.js?v=33";
+import { firebaseConfig, TRIP_CONFIG as C } from "./firebase-config.js?v=35";
 
 const FIREBASE_VERSION = "10.12.2"; // Firebase 웹 SDK (CDN) 버전
 
@@ -704,7 +704,9 @@ function renderNotes() {
   const rows = [...state.notes].sort((a, b) => {
     if (!a.date !== !b.date) return a.date ? 1 : -1;
     if (!a.date) return tsVal(b.createdAt) - tsVal(a.createdAt);
-    return a.date.localeCompare(b.date) || tsVal(a.createdAt) - tsVal(b.createdAt);
+    // 같은 날 안에서는 숨은 시간(time) 순 → 시간 없는 새 줄은 그날 맨 아래
+    return a.date.localeCompare(b.date) || (a.time || "99").localeCompare(b.time || "99")
+      || tsVal(a.createdAt) - tsVal(b.createdAt);
   });
   const dayNo = (dt) => { const i = tripDays().indexOf(dt); return i === 0 ? "출발일" : i > 0 ? `${i}일차` : ""; };
   const dayHead = (dt) => {
