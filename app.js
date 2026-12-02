@@ -10,7 +10,7 @@
  *  6. 샘플 데이터
  *  7. 가족 코드·이름 입력 → 앱 시작
  * ===================================================================== */
-import { firebaseConfig, TRIP_CONFIG as C } from "./firebase-config.js?v=31";
+import { firebaseConfig, TRIP_CONFIG as C } from "./firebase-config.js?v=32";
 
 const FIREBASE_VERSION = "10.12.2"; // Firebase 웹 SDK (CDN) 버전
 
@@ -702,9 +702,22 @@ function renderNotes() {
   }
   notesPending = false;
 
-  // 최근에 추가한 줄이 맨 위 (＋ 추가하면 위로 쌓임)
-  const all = [...state.notes].sort((a, b) => tsVal(b.createdAt) - tsVal(a.createdAt));
-  const rows = all;
+  // 날짜별로 묶어서 보여줌. 날짜를 아직 안 고른 줄(＋ 추가한 새 줄)은 맨 위 '날짜 미정'
+  const rows = [...state.notes].sort((a, b) => {
+    if (!a.date !== !b.date) return a.date ? 1 : -1;
+    if (!a.date) return tsVal(b.createdAt) - tsVal(a.createdAt);
+    return a.date.localeCompare(b.date) || tsVal(a.createdAt) - tsVal(b.createdAt);
+  });
+  const dayNo = (dt) => { const i = tripDays().indexOf(dt); return i === 0 ? "출발일" : i > 0 ? `${i}일차` : ""; };
+  const dayHead = (dt) => {
+    const list = rows.filter((n) => (n.date || "") === dt);
+    const c = list.filter((n) => noteCur(n) === "CNY").reduce((s, n) => s + (Number(n.amount) || 0), 0);
+    const w = list.filter((n) => noteCur(n) === "KRW").reduce((s, n) => s + (Number(n.amount) || 0), 0);
+    const money = [c ? `¥${fmtCny(c)}` : "", w ? `₩${fmtNum(w)}` : ""].filter(Boolean).join(" + ");
+    return `<tr class="sheet-day"><td colspan="${NOTE_COLS.length + 2}">
+      <b>${dt ? `${fmtMD(dt)} ${dayNo(dt)}` : "📝 날짜 미정 (일시를 골라 주세요)"}</b>
+      <span>${list.length}건${money ? ` · ${money}` : ""}</span></td></tr>`;
+  };
   const sumCur = (cur) => rows.filter((n) => noteCur(n) === cur).reduce((s, n) => s + (Number(n.amount) || 0), 0);
   const cny = sumCur("CNY");
   const won = sumCur("KRW");
@@ -716,7 +729,7 @@ function renderNotes() {
       <table class="sheet">
         <colgroup>${NOTE_COLS.map((c) => `<col class="w-${c.k}">`).join("")}<col class="w-done"><col class="w-del"></colgroup>
         <thead><tr>${heads}<th class="c-done" title="일정에 반영함">반영</th><th class="c-del"></th></tr></thead>
-        <tbody>${rows.length ? rows.map((n) => `
+        <tbody>${rows.length ? rows.map((n, i) => `${i === 0 || (rows[i - 1].date || "") !== (n.date || "") ? dayHead(n.date || "") : ""}
           <tr class="${n.done ? "is-done" : ""}" data-row="${esc(n.id)}" title="✍️ ${esc(n.author || "")}${n.updatedBy && n.updatedBy !== n.author ? ` · 수정 ${esc(n.updatedBy)}` : ""}">
             ${NOTE_COLS.map((c) => `<td class="c-${c.k}">${noteCell(n, c)}</td>`).join("")}
             <td class="c-done"><input type="checkbox" class="cell" data-note="${esc(n.id)}" data-k="done" ${n.done ? "checked" : ""} aria-label="일정에 반영함"></td>
@@ -755,10 +768,10 @@ function saveNoteCell(input) {
 }
 
 function addNoteRow() {
-  // 날짜는 마지막으로 적은 줄과 같은 날(이어서 적기 편하게), 없으면 오늘이 여행 중일 때 오늘
+  // 새 줄은 날짜 없이 → 표 맨 위 '날짜 미정'에 생김. 일시를 고르면 그 날짜 묶음으로 이동
   const last = [...state.notes].sort((a, b) => tsVal(b.createdAt) - tsVal(a.createdAt))[0];
   const today = todayYMD();
-  const date = last?.date || (tripDays().includes(today) ? today : "");
+  const date = tripDays().includes(today) ? today : "";
   const id = newId();
   const now = backend.now();
   backend.set("notes", id, { date, item: "", place: "", rating: "", amount: 0, currency: last ? noteCur(last) : "CNY", payer: me(), done: false,

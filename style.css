@@ -727,3 +727,8 @@ dialog.search-sheet[open] { animation: down .2s ease-out; }
 .sheet tfoot tr + tr th { border-top: 1px solid var(--line); }
 .sheet tfoot .muted { font-weight: 600; font-size: 13px; }
 .sheet .sheet-total th { color: var(--red); font-size: 16px; }
+.sheet .sheet-day td {
+  background: var(--gold-soft); color: #1f1a17; padding: 8px 12px; text-align: left;
+}
+.sheet .sheet-day b { margin-right: 8px; }
+.sheet .sheet-day span { font-size: 13px; font-weight: 700; color: #776d63; }
