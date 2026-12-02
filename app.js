@@ -10,7 +10,7 @@
  *  6. 샘플 데이터
  *  7. 가족 코드·이름 입력 → 앱 시작
  * ===================================================================== */
-import { firebaseConfig, TRIP_CONFIG as C } from "./firebase-config.js?v=32";
+import { firebaseConfig, TRIP_CONFIG as C } from "./firebase-config.js?v=33";
 
 const FIREBASE_VERSION = "10.12.2"; // Firebase 웹 SDK (CDN) 버전
 
@@ -195,7 +195,8 @@ const SCHEMAS = {
   },
 };
 
-// 📝 정리(경비): 엑셀처럼 한 줄 = 한 건 (일시·장소·내역·금액·단위·결제자·비고). 일정에는 자동 반영 안 됨
+// 📝 정리(경비): 엑셀처럼 한 줄 = 한 건 (일시·장소·내역·금액·단위·결제자). 일정에는 자동 반영 안 됨
+// (예전 비고(rating)·반영(done) 값은 DB에 남아 있지만 화면에서는 뺐음)
 // 단위(currency): CNY(위안) / KRW(원). 숙박·항공권처럼 원으로 낸 것도 같이 적으려고. 없으면 CNY
 // ⚠️ 필드 + 공통 메타가 firestore.rules validNote 의 hasOnly 목록과 같아야 함
 const NOTE_COLS = [
@@ -205,7 +206,6 @@ const NOTE_COLS = [
   { k: "amount", label: "금액", type: "number" },
   { k: "currency", label: "단위", type: "cur" },
   { k: "payer", label: "결제자", max: 30, ph: "아빠" },
-  { k: "rating", label: "비고", max: 300, ph: "맛있음 👍" }, // 필드명은 예전 그대로(rating), 화면 이름만 비고
 ];
 SCHEMAS.notes = {
   title: "사용내역",
@@ -216,8 +216,6 @@ SCHEMAS.notes = {
     { k: "amount", label: "금액", type: "number", max: 100000000, half: true },
     { k: "currency", label: "단위", type: "select", half: true, options: [["CNY", "¥ 위안"], ["KRW", "₩ 원"]] },
     { k: "payer", label: "결제자", max: 30, half: true },
-    { k: "rating", label: "비고", type: "textarea", max: 300 },
-    { k: "done", label: "✅ 일정에 반영함", type: "checkbox" },
   ],
 };
 
@@ -714,7 +712,7 @@ function renderNotes() {
     const c = list.filter((n) => noteCur(n) === "CNY").reduce((s, n) => s + (Number(n.amount) || 0), 0);
     const w = list.filter((n) => noteCur(n) === "KRW").reduce((s, n) => s + (Number(n.amount) || 0), 0);
     const money = [c ? `¥${fmtCny(c)}` : "", w ? `₩${fmtNum(w)}` : ""].filter(Boolean).join(" + ");
-    return `<tr class="sheet-day"><td colspan="${NOTE_COLS.length + 2}">
+    return `<tr class="sheet-day"><td colspan="${NOTE_COLS.length + 1}">
       <b>${dt ? `${fmtMD(dt)} ${dayNo(dt)}` : "📝 날짜 미정 (일시를 골라 주세요)"}</b>
       <span>${list.length}건${money ? ` · ${money}` : ""}</span></td></tr>`;
   };
@@ -727,19 +725,18 @@ function renderNotes() {
   el.innerHTML = `
     <div class="sheet-wrap">
       <table class="sheet">
-        <colgroup>${NOTE_COLS.map((c) => `<col class="w-${c.k}">`).join("")}<col class="w-done"><col class="w-del"></colgroup>
-        <thead><tr>${heads}<th class="c-done" title="일정에 반영함">반영</th><th class="c-del"></th></tr></thead>
+        <colgroup>${NOTE_COLS.map((c) => `<col class="w-${c.k}">`).join("")}<col class="w-del"></colgroup>
+        <thead><tr>${heads}<th class="c-del"></th></tr></thead>
         <tbody>${rows.length ? rows.map((n, i) => `${i === 0 || (rows[i - 1].date || "") !== (n.date || "") ? dayHead(n.date || "") : ""}
-          <tr class="${n.done ? "is-done" : ""}" data-row="${esc(n.id)}" title="✍️ ${esc(n.author || "")}${n.updatedBy && n.updatedBy !== n.author ? ` · 수정 ${esc(n.updatedBy)}` : ""}">
+          <tr data-row="${esc(n.id)}" title="✍️ ${esc(n.author || "")}${n.updatedBy && n.updatedBy !== n.author ? ` · 수정 ${esc(n.updatedBy)}` : ""}">
             ${NOTE_COLS.map((c) => `<td class="c-${c.k}">${noteCell(n, c)}</td>`).join("")}
-            <td class="c-done"><input type="checkbox" class="cell" data-note="${esc(n.id)}" data-k="done" ${n.done ? "checked" : ""} aria-label="일정에 반영함"></td>
             <td class="c-del"><button class="icon-btn" type="button" data-action="delete" data-col="notes" data-id="${esc(n.id)}" aria-label="이 줄 삭제">🗑️</button></td>
-          </tr>`).join("") : `<tr><td colspan="${NOTE_COLS.length + 2}" class="sheet-empty">아직 적은 내역이 없어요. 아래 <b>＋ 한 줄 추가</b>를 눌러 주세요.</td></tr>`}
+          </tr>`).join("") : `<tr><td colspan="${NOTE_COLS.length + 1}" class="sheet-empty">아직 적은 내역이 없어요. 아래 <b>＋ 한 줄 추가</b>를 눌러 주세요.</td></tr>`}
         </tbody>
         <tfoot>
-          <tr><th colspan="3" rowspan="3">합계 ${rows.length}건</th><th colspan="2" class="c-amount">¥${fmtCny(cny)}</th><th colspan="4" class="muted">위안 사용분 ≈ ${krw(cny)}</th></tr>
-          <tr><th colspan="2" class="c-amount">₩${fmtNum(won)}</th><th colspan="4" class="muted">원으로 낸 것 (숙박·항공 등)</th></tr>
-          <tr class="sheet-total"><th colspan="2" class="c-amount">₩${fmtNum(total)}</th><th colspan="4">총 경비 (1위안 = ${fmtNum(currentRate())}원 환산)</th></tr>
+          <tr><th colspan="3" rowspan="3">합계 ${rows.length}건</th><th colspan="2" class="c-amount">¥${fmtCny(cny)}</th><th colspan="2" class="muted">≈ ${krw(cny)}</th></tr>
+          <tr><th colspan="2" class="c-amount">₩${fmtNum(won)}</th><th colspan="2" class="muted">원화 결제</th></tr>
+          <tr class="sheet-total"><th colspan="2" class="c-amount">₩${fmtNum(total)}</th><th colspan="2">총 경비<br><small class="muted">1위안 = ${fmtNum(currentRate())}원</small></th></tr>
         </tfoot>
       </table>
     </div>
@@ -787,8 +784,8 @@ function addNoteRow() {
 function copyNotesTable() {
   const rows = [...state.notes].sort(noteSort);
   const clean = (s) => String(s ?? "").replace(/[\t\n]+/g, " ");
-  const lines = [["일시", "장소", "내역", "금액", "단위", "결제자", "비고", "반영"].join("\t"),
-    ...rows.map((n) => [n.date, n.place, n.item, n.amount || 0, noteCur(n) === "KRW" ? "원" : "위안", n.payer, n.rating, n.done ? "O" : ""]
+  const lines = [["일시", "장소", "내역", "금액", "단위", "결제자"].join("\t"),
+    ...rows.map((n) => [n.date, n.place, n.item, n.amount || 0, noteCur(n) === "KRW" ? "원" : "위안", n.payer]
       .map(clean).join("\t"))];
   copyText(lines.join("\n"));
 }

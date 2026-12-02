@@ -691,7 +691,7 @@ dialog.search-sheet[open] { animation: down .2s ease-out; }
   overflow-x: auto; -webkit-overflow-scrolling: touch;
   border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
 }
-.sheet { border-collapse: collapse; width: 100%; min-width: 900px; table-layout: fixed; font-size: 15px; }
+.sheet { border-collapse: collapse; width: 100%; min-width: 700px; table-layout: fixed; font-size: 15px; }
 .sheet th, .sheet td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 0; text-align: center; }
 .sheet th:last-child, .sheet td:last-child { border-right: 0; }
 .sheet thead th {
@@ -708,18 +708,13 @@ dialog.search-sheet[open] { animation: down .2s ease-out; }
 /* 칸 너비는 <colgroup> 으로 */
 .sheet .w-date { width: 100px; }
 .sheet .w-place { width: 110px; }
-.sheet .w-item { width: 150px; }
+.sheet .w-item { width: auto; }
 .sheet .w-amount { width: 96px; }
 .sheet .w-currency { width: 80px; }
 .sheet .w-payer { width: 84px; }
-.sheet .w-rating { width: auto; }
-.sheet .w-done { width: 48px; }
-.sheet .c-done { text-align: center; }
 .sheet .w-del { width: 44px; }
 .sheet .c-del { text-align: center; }
 .sheet .c-del .icon-btn { width: 40px; height: 40px; }
-.sheet tr.is-done td { background: var(--ok-soft); }
-.sheet tr.is-done .cell { color: var(--muted); }
 .sheet tfoot th { padding: 10px 8px; font-weight: 800; background: var(--surface-2); border-bottom: 0; }
 .sheet tfoot .c-amount { text-align: center; color: var(--red); white-space: nowrap; }
 .sheet-empty { padding: 18px 12px !important; color: var(--muted); text-align: center !important; }
