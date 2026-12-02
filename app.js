@@ -10,7 +10,7 @@
  *  6. 샘플 데이터
  *  7. 가족 코드·이름 입력 → 앱 시작
  * ===================================================================== */
-import { firebaseConfig, TRIP_CONFIG as C } from "./firebase-config.js?v=36";
+import { firebaseConfig, TRIP_CONFIG as C } from "./firebase-config.js?v=37";
 
 const FIREBASE_VERSION = "10.12.2"; // Firebase 웹 SDK (CDN) 버전
 
@@ -718,8 +718,8 @@ function renderNotes() {
     const allWon = c * currentRate() + w;
     const money = parts.length ? `${parts.join(" + ")}${c ? ` = <b class="day-won">₩${fmtNum(allWon)}</b>` : ""}` : "";
     return `<tr class="sheet-day"><td colspan="${NOTE_COLS.length + 1}">
-      <b>${dt ? `${fmtMD(dt)} ${dayNo(dt)}` : "📝 날짜 미정 (일시를 골라 주세요)"}</b>
-      <span>${list.length}건${money ? ` · ${money}` : ""}</span></td></tr>`;
+      <div class="day-in"><b>${dt ? `${fmtMD(dt)} ${dayNo(dt)}` : "📝 날짜 미정 (일시를 골라 주세요)"}</b>
+      <span>${list.length}건${money ? ` · ${money}` : ""}</span></div></td></tr>`;
   };
   const sumCur = (cur) => rows.filter((n) => noteCur(n) === cur).reduce((s, n) => s + (Number(n.amount) || 0), 0);
   const cny = sumCur("CNY");

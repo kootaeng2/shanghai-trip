@@ -728,3 +728,5 @@ dialog.search-sheet[open] { animation: down .2s ease-out; }
 .sheet .sheet-day b { margin-right: 8px; }
 .sheet .sheet-day span { font-size: 13px; font-weight: 700; color: var(--muted); }
 .sheet .sheet-day .day-won { color: var(--red); margin: 0; }
+/* 표가 옆으로 넓어도 날짜 머리줄 글자는 화면 안에 (넘치면 줄바꿈) */
+.sheet .sheet-day .day-in { position: sticky; left: 12px; display: inline-block; max-width: calc(100vw - 72px); white-space: normal; }
