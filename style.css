@@ -730,3 +730,9 @@ dialog.search-sheet[open] { animation: down .2s ease-out; }
 .sheet .sheet-day .day-won { color: var(--red); margin: 0; }
 /* 표가 옆으로 넓어도 날짜 머리줄 글자는 화면 안에 (넘치면 줄바꿈) */
 .sheet .sheet-day .day-in { position: sticky; left: 12px; display: inline-block; max-width: calc(100vw - 72px); white-space: normal; }
+/* 정리(경비) 맨 아래: 결제자별 합계 */
+.payer-title { margin: 20px 0 8px; font-size: 16px; font-weight: 800; }
+.payer-sum { width: 100%; border-collapse: collapse; border: 1px solid var(--line); background: var(--surface); font-size: 15px; }
+.payer-sum th, .payer-sum td { border-bottom: 1px solid var(--line); padding: 10px 8px; text-align: center; }
+.payer-sum thead th { background: var(--surface-2); color: var(--muted); font-size: 13px; font-weight: 800; }
+.payer-sum td:last-child b { color: var(--red); }

@@ -10,7 +10,7 @@
  *  6. 샘플 데이터
  *  7. 가족 코드·이름 입력 → 앱 시작
  * ===================================================================== */
-import { firebaseConfig, TRIP_CONFIG as C } from "./firebase-config.js?v=37";
+import { firebaseConfig, TRIP_CONFIG as C } from "./firebase-config.js?v=38";
 
 const FIREBASE_VERSION = "10.12.2"; // Firebase 웹 SDK (CDN) 버전
 
@@ -749,7 +749,26 @@ function renderNotes() {
       <button class="btn btn-gold" type="button" data-action="note-add">＋ 한 줄 추가</button>
       <button class="btn" type="button" data-action="note-copy">📋 표 복사 (엑셀 붙여넣기)</button>
     </div>
-    <p class="muted small">칸을 눌러 바로 고치면 자동 저장돼요. 표가 넓으면 옆으로 밀어 보세요. 줄에 손가락을 올리면(PC는 마우스) 누가 적었는지 보여요.</p>`;
+    <p class="muted small">칸을 눌러 바로 고치면 자동 저장돼요. 표가 넓으면 옆으로 밀어 보세요. 줄에 손가락을 올리면(PC는 마우스) 누가 적었는지 보여요.</p>
+    ${payerTable(rows)}`;
+}
+
+// 결제자별 최종 금액 (위안은 환율로 원 환산해서 합침), 많이 낸 사람이 위
+function payerTable(rows) {
+  const by = {};
+  rows.forEach((n) => {
+    const p = (n.payer || "").trim() || "미정";
+    const x = (by[p] ||= { cny: 0, won: 0 });
+    x[noteCur(n) === "KRW" ? "won" : "cny"] += Number(n.amount) || 0;
+  });
+  const list = Object.entries(by).map(([p, x]) => [p, x, x.cny * currentRate() + x.won]).sort((a, b) => b[2] - a[2]);
+  if (!list.length) return "";
+  return `<h3 class="payer-title">결제자별 합계</h3>
+    <table class="payer-sum">
+      <thead><tr><th>결제자</th><th>위안</th><th>원화</th><th>합계(원)</th></tr></thead>
+      <tbody>${list.map(([p, x, t]) => `<tr><td>${esc(p)}</td><td>${x.cny ? `¥${fmtCny(x.cny)}` : "-"}</td>
+        <td>${x.won ? `₩${fmtNum(x.won)}` : "-"}</td><td><b>₩${fmtNum(t)}</b></td></tr>`).join("")}</tbody>
+    </table>`;
 }
 
 // 칸 하나 저장
